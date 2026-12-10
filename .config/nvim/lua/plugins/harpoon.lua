@@ -1,10 +1,8 @@
 vim.pack.add({
+  "https://github.com/nvim-lua/plenary.nvim",
   {
     src = "https://github.com/ThePrimeagen/harpoon",
     version = "harpoon2",
-    dependencies = {
-      { src = "https://github.com/nvim-lua/plenary.nvim" },
-    },
   },
 })
 
@@ -30,4 +28,3 @@ vim.keymap.set("n", "<leader><C-5>", function() harpoon:list():replace_at(5) end
 -- Toggle previous & next buffers stored within Harpoon list
 vim.keymap.set("n", "<Tab>", function() harpoon:list():next() end, { desc = "Next harpoon" })
 vim.keymap.set("n", "<S-Tab>", function() harpoon:list():prev() end, { desc = "Prev harpoon" })
--- stylua: ignore end

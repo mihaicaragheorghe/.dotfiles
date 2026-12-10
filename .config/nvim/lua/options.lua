@@ -48,6 +48,10 @@ vim.o.splitbelow = true
 
 vim.o.undofile = true
 vim.o.undodir = os.getenv("HOME") .. "/.vim/neovim/undo"
+vim.fn.mkdir(vim.o.undodir, "p")
+
+-- Decrease update time (for CursorHold / gitsigns)
+vim.o.updatetime = 250
 
 -- Preview substitutions live
 vim.o.inccommand = "split"

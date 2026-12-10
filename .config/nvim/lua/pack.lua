@@ -1,10 +1,10 @@
 --  See `:help vim.pack`, `:help vim.pack-examples`
 --
 --  To inspect plugin state and pending updates, run
---    :lua vim.pack.update(nil, { offline = true })
+--    :packupdate ++offline
 --
 --  To update plugins, run
---    :lua vim.pack.update()
+--    :packupdate
 --
 local function run_build(name, cmd, cwd)
   local result = vim.system(cmd, { cwd = cwd }):wait()
@@ -22,6 +22,7 @@ end
 --
 -- See `:help vim.pack-events`
 vim.api.nvim_create_autocmd("PackChanged", {
+  group = vim.api.nvim_create_augroup("x-pack-changed", { clear = true }),
   callback = function(ev)
     local name = ev.data.spec.name
     local kind = ev.data.kind

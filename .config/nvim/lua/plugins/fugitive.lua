@@ -4,8 +4,8 @@ vim.keymap.set("n", "<leader>gs", vim.cmd.Git, { desc = "Git status" })
 vim.keymap.set("n", "<leader>gd", vim.cmd.Gdiffsplit, { desc = "Git diff split" })
 vim.keymap.set("n", "<leader>gl", "<cmd>Git log<CR>", { desc = "Git log" })
 
-vim.keymap.set("n", "gu", "<cmd>diffget //2<CR>", { desc = "Diffget target (ours)" })
-vim.keymap.set("n", "gh", "<cmd>diffget //3<CR>", { desc = "Diffget merge (theirs)" })
+vim.keymap.set("n", "gu", function() return vim.wo.diff and "<cmd>diffget //2<CR>" or "gu" end, { expr = true, desc = "Diffget target (ours)" })
+vim.keymap.set("n", "gh", function() return vim.wo.diff and "<cmd>diffget //3<CR>" or "gh" end, { expr = true, desc = "Diffget merge (theirs)" })
 
 local augroup = vim.api.nvim_create_augroup("mcaragheorghe_fugitive", {})
 vim.api.nvim_create_autocmd("FileType", {
@@ -13,7 +13,7 @@ vim.api.nvim_create_autocmd("FileType", {
   pattern = "fugitive",
   callback = function()
     local bufnr = vim.api.nvim_get_current_buf()
-    local opts = { buffer = bufnr, remap = false }
+    local opts = { buf = bufnr }
 
     vim.keymap.set("n", "<leader>p", function() vim.cmd.Git("push") end, vim.tbl_extend("force", opts, { desc = "Git push" }))
 

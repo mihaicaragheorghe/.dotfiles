@@ -9,7 +9,7 @@ require("conform").setup({
   formatters_by_ft = {
     rust = { "rustfmt" },
     go = { "gofmt" },
-    python = { "ruf" },
+    python = { "ruff_format" },
     -- Conform can also run multiple formatters sequentially
     -- python = { "isort", "black" },
     --
@@ -18,4 +18,4 @@ require("conform").setup({
   },
 })
 
-vim.keymap.set({ "n", "v" }, "<leader>f", function() require("conform").format({ async = true }) end, { desc = "[F]ormat buffer" })
+vim.keymap.set({ "n", "x" }, "<leader>f", function() require("conform").format({ async = true }) end, { desc = "[F]ormat buffer" })

@@ -3,7 +3,15 @@ local function gh(repo) return "https://github.com/" .. repo end
 -- [[ Configure Treesitter ]]
 --  See `:help nvim-treesitter-intro`
 --
-vim.pack.add({ { src = gh("https://github.com/nvim-treesitter/nvim-treesitter"), version = "main" } })
+vim.pack.add({
+  { src = gh("nvim-treesitter/nvim-treesitter"), version = "main" },
+  gh("nvim-treesitter/nvim-treesitter-context"),
+})
+
+require("treesitter-context").setup({
+  max_lines = 3,
+})
+vim.keymap.set("n", "<leader>tc", function() require("treesitter-context").toggle() end, { desc = "[T]oggle Treesitter [c]ontext" })
 
 -- Ensure basic parsers are installed
 local parsers = {
@@ -50,11 +58,12 @@ local function treesitter_try_attach(buf, language)
   local has_indent_query = vim.treesitter.query.get(language, "indents") ~= nil
 
   -- Enable treesitter based indentation
-  if has_indent_query then vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
+  if has_indent_query then vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
 end
 
 local available_parsers = require("nvim-treesitter").get_available()
 vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("x-treesitter", { clear = true }),
   callback = function(args)
     local buf, filetype = args.buf, args.match
 

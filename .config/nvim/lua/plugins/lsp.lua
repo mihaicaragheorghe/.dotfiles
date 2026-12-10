@@ -4,24 +4,26 @@ local function gh(repo) return "https://github.com/" .. repo end
 vim.pack.add({ gh("j-hui/fidget.nvim") })
 require("fidget").setup({})
 
+-- Remove built-in global gr* mappings so buffer-local `gr` fires without timeoutlen delay
+pcall(vim.keymap.del, "n", { "grn", "gra", "grr", "gri", "grt", "grx" })
+pcall(vim.keymap.del, "x", "gra")
+
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("x-lsp-attach", { clear = true }),
   callback = function(e)
-    vim.keymap.set("n", "gd", function() vim.lsp.buf.definition() end, { buffer = e.buf, desc = "Definition" })
-    vim.keymap.set("n", "gI", vim.lsp.buf.implementation, { buffer = e.buf, desc = "Implementation" })
-    vim.keymap.set("n", "gt", vim.lsp.buf.type_definition, { buffer = e.buf, desc = "Type definition" })
-    vim.keymap.set("n", "gr", function() vim.lsp.buf.references() end, { buffer = e.buf, desc = "References" })
-    vim.keymap.set("n", "K", function() vim.lsp.buf.hover() end, { buffer = e.buf, desc = "Hover documentation" })
-    vim.keymap.set("n", "<C-.>", function() vim.lsp.buf.code_action() end, { buffer = e.buf, desc = "Code action" })
-    vim.keymap.set("i", "<C-.>", function() vim.lsp.buf.code_action() end, { buffer = e.buf, desc = "Code action" })
-    vim.keymap.set("n", "<leader>ca", function() vim.lsp.buf.code_action() end, { buffer = e.buf, desc = "Code action" })
-    vim.keymap.set("n", "<leader>q", function() vim.diagnostic.setloclist() end, { buffer = e.buf, desc = "Diagnostics location list" })
-    vim.keymap.set("n", "<leader>e", function() vim.diagnostic.open_float({ focusable = true }) end, { buffer = e.buf, desc = "Line diagnostics" })
-    vim.keymap.set("n", "<leader>r", function() vim.lsp.buf.rename() end, { buffer = e.buf, desc = "Rename symbol" })
-    vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { buffer = e.buf, desc = "Declaration" })
-    vim.keymap.set("i", "<C-p>", function() vim.lsp.buf.signature_help() end, { buffer = e.buf, desc = "Signature help" })
-    vim.keymap.set("n", "[d", function() vim.diagnostic.jump({ count = 1, float = true }) end, { buffer = e.buf, desc = "Previous diagnostic" })
-    vim.keymap.set("n", "]d", function() vim.diagnostic.jump({ count = -1, float = true }) end, { buffer = e.buf, desc = "Next diagnostic" })
+    vim.keymap.set("n", "gd", function() vim.lsp.buf.definition() end, { buf = e.buf, desc = "Definition" })
+    vim.keymap.set("n", "gI", vim.lsp.buf.implementation, { buf = e.buf, desc = "Implementation" })
+    vim.keymap.set("n", "gt", vim.lsp.buf.type_definition, { buf = e.buf, desc = "Type definition" })
+    vim.keymap.set("n", "gr", function() vim.lsp.buf.references() end, { buf = e.buf, desc = "References" })
+    vim.keymap.set("n", "K", function() vim.lsp.buf.hover() end, { buf = e.buf, desc = "Hover documentation" })
+    vim.keymap.set("n", "<C-.>", function() vim.lsp.buf.code_action() end, { buf = e.buf, desc = "Code action" })
+    vim.keymap.set("i", "<C-.>", function() vim.lsp.buf.code_action() end, { buf = e.buf, desc = "Code action" })
+    vim.keymap.set({ "n", "x" }, "<leader>ca", function() vim.lsp.buf.code_action() end, { buf = e.buf, desc = "Code action" })
+    vim.keymap.set("n", "<leader>q", function() vim.diagnostic.setloclist() end, { buf = e.buf, desc = "Diagnostics location list" })
+    vim.keymap.set("n", "<leader>e", function() vim.diagnostic.open_float({ focusable = true }) end, { buf = e.buf, desc = "Line diagnostics" })
+    vim.keymap.set("n", "<leader>r", function() vim.lsp.buf.rename() end, { buf = e.buf, desc = "Rename symbol" })
+    vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { buf = e.buf, desc = "Declaration" })
+    vim.keymap.set("i", "<C-p>", function() vim.lsp.buf.signature_help() end, { buf = e.buf, desc = "Signature help" })
 
     -- The following two autocommands are used to highlight references of the
     -- word under your cursor when your cursor rests there for a little while.
@@ -31,23 +33,30 @@ vim.api.nvim_create_autocmd("LspAttach", {
     local client = vim.lsp.get_client_by_id(e.data.client_id)
     if client and client:supports_method("textDocument/documentHighlight", e.buf) then
       local highlight_augroup = vim.api.nvim_create_augroup("x-lsp-highlight", { clear = false })
+      vim.api.nvim_clear_autocmds({ group = highlight_augroup, buf = e.buf })
       vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
-        buffer = e.buf,
+        buf = e.buf,
         group = highlight_augroup,
         callback = vim.lsp.buf.document_highlight,
       })
 
       vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
-        buffer = e.buf,
+        buf = e.buf,
         group = highlight_augroup,
         callback = vim.lsp.buf.clear_references,
       })
 
+      local detach_augroup = vim.api.nvim_create_augroup("x-lsp-detach", { clear = false })
+      vim.api.nvim_clear_autocmds({ group = detach_augroup, buf = e.buf })
       vim.api.nvim_create_autocmd("LspDetach", {
-        group = vim.api.nvim_create_augroup("x-lsp-detach", { clear = true }),
+        buf = e.buf,
+        group = detach_augroup,
         callback = function(event2)
+          for _, other in ipairs(vim.lsp.get_clients({ bufnr = event2.buf })) do
+            if other.id ~= event2.data.client_id and other:supports_method("textDocument/documentHighlight", event2.buf) then return end
+          end
           vim.lsp.buf.clear_references()
-          vim.api.nvim_clear_autocmds({ group = "x-lsp-highlight", buffer = event2.buf })
+          vim.api.nvim_clear_autocmds({ group = highlight_augroup, buf = event2.buf })
         end,
       })
     end
@@ -59,10 +68,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
 --  See `:help lsp-config` for information about keys and how to configure
 ---@type table<string, vim.lsp.Config>
 local servers = {
-  gopls = {},
   omnisharp = {},
   rust_analyzer = {},
-  markdownlint = {},
   --
   -- Some languages (like rust) have entire language plugins that can be useful:
   --    https://github.com/mrcjkb/rustaceanvim
@@ -108,6 +115,7 @@ vim.pack.add({
   gh("neovim/nvim-lspconfig"),
   gh("mason-org/mason.nvim"),
   gh("mason-org/mason-lspconfig.nvim"),
+  gh("WhoIsSethDaniel/mason-tool-installer.nvim"),
 })
 
 -- Automatically install LSPs and related tools to stdpath for Neovim
@@ -127,8 +135,9 @@ require("mason-lspconfig").setup({
 -- You can press `g?` for help in this menu.
 local ensure_installed = vim.tbl_keys(servers or {})
 vim.list_extend(ensure_installed, {
-  -- You can add other tools here that you want Mason to install
+  "ruff",
 })
+require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
 for name, server in pairs(servers) do
   vim.lsp.config(name, server)

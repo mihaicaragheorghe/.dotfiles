@@ -1,7 +1,10 @@
 .DS_Store
-lazy-lock.json
+nvim-pack-lock.json
 qBittorrent/
 jgit/
 yt-dlp
 uv
 uvx
+.local/bin/agy*
+opencode/
+gh/

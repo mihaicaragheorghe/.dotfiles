@@ -5,9 +5,10 @@ require("which-key").setup({
   icons = { mappings = vim.g.have_nerd_font },
   -- Document existing key chains
   spec = {
-    { "<leader>s", group = "[S]earch", mode = { "n", "v" } },
+    { "<leader>s", group = "[S]earch", mode = { "n", "x" } },
     { "<leader>t", group = "[T]oggle" },
-    { "<leader>h", group = "Git [H]unk", mode = { "n", "v" } }, -- Enable gitsigns recommended keymaps first
+    { "<leader>h", group = "Git [H]unk", mode = { "n", "x" } }, -- Enable gitsigns recommended keymaps first
+    { "<leader>g", group = "[G]it" },
     { "g", group = "LSP Actions", mode = { "n" } },
   },
 })

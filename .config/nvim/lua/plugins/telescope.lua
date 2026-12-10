@@ -52,7 +52,7 @@ require("telescope").setup({
   defaults = {
     layout_strategy = "vertical",
     file_ignore_patterns = {
-      ".git/",
+      "%.git/",
       "node_modules/",
       "build/",
       "dist/",
@@ -84,7 +84,7 @@ vim.keymap.set("n", "<leader>sr", builtin.resume, { desc = "[S]earch [R]esume" }
 vim.keymap.set("n", "<leader>s.", builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
 vim.keymap.set("n", "<leader>sc", builtin.commands, { desc = "[S]earch [C]ommands" })
 vim.keymap.set("n", "<leader><leader>", builtin.buffers, { desc = "[ ] Find existing buffers" })
-vim.keymap.set({ "n", "v" }, "<leader>sw", builtin.grep_string, { desc = "[S]earch current [W]ord" })
+vim.keymap.set({ "n", "x" }, "<leader>sw", builtin.grep_string, { desc = "[S]earch current [W]ord" })
 
 -- Add Telescope-based LSP pickers when an LSP attaches to a buffer.
 -- If you later switch picker plugins, this is where to update these mappings.
@@ -94,22 +94,18 @@ vim.api.nvim_create_autocmd("LspAttach", {
     local buf = event.buf
 
     -- To jump back, press <C-t>.
-    -- vim.keymap.set("n", "gd", builtin.lsp_definitions, { buffer = buf, desc = "[G]oto [D]efinition" })
-    -- vim.keymap.set("n", "gr", builtin.lsp_references, { buffer = buf, desc = "[G]oto [R]eferences" })
-    -- vim.keymap.set("n", "gI", builtin.lsp_implementations, { buffer = buf, desc = "[G]oto [I]mplementation" })
-    -- vim.keymap.set("n", "gt", builtin.lsp_type_definitions, { buffer = buf, desc = "[G]oto [T]ype Definition" })
+    -- vim.keymap.set("n", "gd", builtin.lsp_definitions, { buf = buf, desc = "[G]oto [D]efinition" })
+    -- vim.keymap.set("n", "gr", builtin.lsp_references, { buf = buf, desc = "[G]oto [R]eferences" })
+    -- vim.keymap.set("n", "gI", builtin.lsp_implementations, { buf = buf, desc = "[G]oto [I]mplementation" })
+    -- vim.keymap.set("n", "gt", builtin.lsp_type_definitions, { buf = buf, desc = "[G]oto [T]ype Definition" })
 
     -- Fuzzy find all the symbols in your current document.
-    vim.keymap.set("n", "gO", builtin.lsp_document_symbols, { buffer = buf, desc = "Open Document Symbols" })
+    vim.keymap.set("n", "gO", builtin.lsp_document_symbols, { buf = buf, desc = "Open Document Symbols" })
     -- Fuzzy find all the symbols in your current workspace.
-    vim.keymap.set("n", "gW", builtin.lsp_dynamic_workspace_symbols, { buffer = buf, desc = "Open Workspace Symbols" })
+    vim.keymap.set("n", "gW", builtin.lsp_dynamic_workspace_symbols, { buf = buf, desc = "Open Workspace Symbols" })
   end,
 })
 
-vim.keymap.set("n", "<leader>sw", function()
-  local word = vim.fn.expand("<cword>")
-  builtin.grep_string({ search = word })
-end, { desc = "[S]search [w]ord under cursor" })
 vim.keymap.set("n", "<leader>sW", function()
   local word = vim.fn.expand("<cWORD>")
   builtin.grep_string({ search = word })

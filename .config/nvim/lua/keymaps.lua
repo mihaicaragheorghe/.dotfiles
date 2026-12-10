@@ -41,12 +41,12 @@ vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" }
 vim.keymap.set("n", "<leader>ge", vim.cmd.Ex, { desc = "Go to Explorer" })
 
 -- Use J and K to move visual blocks up and down
-vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")
-vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv")
+vim.keymap.set("x", "J", ":m '>+1<CR>gv=gv")
+vim.keymap.set("x", "K", ":m '<-2<CR>gv=gv")
 
 -- Stay in visual when identing using `<` or `>`
-vim.keymap.set("v", "<", "<gv^")
-vim.keymap.set("v", ">", ">gv^")
+vim.keymap.set("x", "<", "<gv^")
+vim.keymap.set("x", ">", ">gv^")
 
 -- Center cursor on vertical jumps
 vim.keymap.set("n", "<C-d>", "<C-d>zz")
@@ -55,8 +55,8 @@ vim.keymap.set("n", "n", "nzzzv")
 vim.keymap.set("n", "N", "Nzzzv")
 
 vim.keymap.set("x", "<leader>p", [["_dP]])
-vim.keymap.set({ "n", "v" }, "<leader>d", [["_d]])
-vim.keymap.set({ "n", "v" }, "<leader>y", [["+y]])
+vim.keymap.set({ "n", "x" }, "<leader>d", [["_d]])
+vim.keymap.set({ "n", "x" }, "<leader>y", [["+y]])
 vim.keymap.set("n", "<leader>Y", [["+Y]])
 vim.keymap.set("n", "<leader>p", [["+p]])
 vim.keymap.set("n", "x", [["_x]])
@@ -69,6 +69,8 @@ vim.keymap.set("n", "<C-S-N>", "<cmd>bnext<CR>")
 vim.keymap.set("n", "<C-S-P>", "<cmd>bprev<CR>")
 vim.keymap.set("n", "<leader>w", "<cmd>bd<CR>")
 
-vim.keymap.set("n", "Q", "<nop>")
-vim.keymap.set("n", "<leader>x", "<cmd>!chmod +x %<CR>")
-vim.keymap.set("n", "<leader>ga", "<cmd>!git add %<CR>")
+vim.keymap.set("n", "<leader>x", function()
+  local file = vim.api.nvim_buf_get_name(0)
+  if file ~= "" then vim.system({ "chmod", "+x", file }):wait() end
+end, { desc = "Make file executable" })
+vim.keymap.set("n", "<leader>ga", "<cmd>Gwrite<CR>", { desc = "Git stage current file" })
